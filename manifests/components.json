@@ -1,0 +1,12 @@
+{
+  "plugins": {
+    "film-ruohe": "0.3.0"
+  },
+  "skills": {
+    "film-ingest": "6.0.0",
+    "film-memory": "2.0.0",
+    "films-search": "5.0.0",
+    "pan-manager": "1.0.0",
+    "ruohe-admin": "1.0.0"
+  }
+}

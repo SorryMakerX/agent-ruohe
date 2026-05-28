@@ -1,0 +1,13 @@
+{
+  "version": "2026.05.28.1",
+  "channel": "stable",
+  "updated_at": "2026-05-28T20:00:00Z",
+  "summary": [
+    "Initial agent-ruohe runtime repository scaffold",
+    "Included film-ruohe runtime plugin and core film skills",
+    "Included distributed cron definitions",
+    "Added ruohe-admin management workflow draft"
+  ],
+  "requires_reload": true,
+  "requires_cron_reload": true
+}

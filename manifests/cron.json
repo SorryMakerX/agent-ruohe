@@ -1,0 +1,25 @@
+{
+  "version": "2026.05.28.1",
+  "jobs": [
+    {
+      "name": "films-search-health-check",
+      "schedule": "0 0 * * 0",
+      "enabled_by_default": true
+    },
+    {
+      "name": "film-candidate-auto-ingest",
+      "schedule": "0 0 * * *",
+      "enabled_by_default": true
+    },
+    {
+      "name": "film-taste-ingest",
+      "schedule": "0 3 * * *",
+      "enabled_by_default": true
+    },
+    {
+      "name": "追更",
+      "schedule": "0 19 * * *",
+      "enabled_by_default": true
+    }
+  ]
+}
