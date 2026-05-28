@@ -1,6 +1,8 @@
 # agent-ruohe
 
-`agent-ruohe` is a standalone runtime repository for the Ruohe agent capability layer.
+若荷不是泛用助理，也不是单纯搜片工具；她是一个围绕影视资源、追更同步、剧情对话和观影偏好记忆运转的影迷搭子。
+
+`agent-ruohe` 是若荷在 Hermes 上的公开能力分发与持续更新仓库。它承载的不是 Hermes 基座，而是若荷的能力层本身：插件、技能、定时任务、版本清单与更新说明，让部署在 Hermes 上的若荷可以在不重发基座镜像的前提下持续增强、修正与演进。
 
 It is intentionally scoped to layers 2 and 3 only:
 
