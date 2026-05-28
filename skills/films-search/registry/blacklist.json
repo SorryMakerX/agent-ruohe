@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "lastUpdate": "2026-05-08",
+  "patterns": {
+    "domains": [
+      "\\.tk$",
+      "\\.ml$",
+      "\\.ga$",
+      "\\.cf$",
+      "\\.gq$"
+    ],
+    "keywords": [
+      "porn",
+      "xxx",
+      "adult",
+      "casino",
+      "viagra",
+      "lottery",
+      "phishing"
+    ],
+    "suspiciousSubdomains": [
+      "download-now",
+      "free-download",
+      "click-here",
+      "get-free"
+    ]
+  },
+  "blockedDomains": [],
+  "notes": "高风险免费域名和可疑关键词黑名单"
+}

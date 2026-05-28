@@ -1,0 +1,285 @@
+{
+  "version": 2,
+  "skill": "films-search",
+  "sources": [
+    {
+      "id": "pansou-movie-tv",
+      "label": "PanSou",
+      "enabled": true,
+      "priority": 5,
+      "tier": 1,
+      "mode": "public",
+      "resourceType": "pan",
+      "capabilities": [
+        "pan"
+      ],
+      "supportedCategories": [
+        "movie_tv",
+        "anime"
+      ],
+      "adapter": {
+        "id": "pansou-direct",
+        "kind": "fixed-source"
+      },
+      "retrieval": {
+        "preferredTool": "web_fetch",
+        "noProxy": true,
+        "searchUrlTemplate": "https://so.252035.xyz/api/search?kw={query}&res=merge&src=tg"
+      },
+      "health": {
+        "checkType": "fetch",
+        "checkUrl": "https://so.252035.xyz/api/search?kw=test&res=merge&src=tg",
+        "maxRetries": 3,
+        "degradeThreshold": 2,
+        "disableThreshold": 3
+      },
+      "auth": {
+        "required": false,
+        "sessionKey": null
+      }
+    },
+    {
+      "id": "mikanani-anime",
+      "label": "\u871c\u67d1\u8ba1\u5212",
+      "enabled": true,
+      "priority": 5,
+      "tier": 1,
+      "mode": "public",
+      "capabilities": [
+        "download"
+      ],
+      "supportedCategories": [
+        "anime"
+      ],
+      "adapter": {
+        "id": "mikanani-playwright",
+        "kind": "fixed-source"
+      },
+      "retrieval": {
+        "preferredTool": "playwright",
+        "searchUrlTemplate": "https://mikanani.me/Home/Search?searchStr={query}"
+      },
+      "health": {
+        "checkType": "playwright",
+        "checkUrl": "https://mikanani.me/",
+        "maxRetries": 3,
+        "degradeThreshold": 2,
+        "disableThreshold": 3
+      },
+      "auth": {
+        "required": false,
+        "sessionKey": null
+      }
+    },
+    {
+      "id": "tpb-movie-tv",
+      "label": "The Pirate Bay",
+      "enabled": true,
+      "priority": 8,
+      "tier": 1,
+      "mode": "public",
+      "capabilities": [
+        "download"
+      ],
+      "supportedCategories": [
+        "movie_tv",
+        "anime"
+      ],
+      "adapter": {
+        "id": "tpb-playwright",
+        "kind": "fixed-source"
+      },
+      "retrieval": {
+        "preferredTool": "playwright",
+        "searchUrlTemplate": "https://thepiratebay.org/search.php?q={query}&cat=0"
+      },
+      "health": {
+        "checkType": "playwright",
+        "checkUrl": "https://thepiratebay.org/",
+        "maxRetries": 3,
+        "degradeThreshold": 2,
+        "disableThreshold": 3
+      },
+      "auth": {
+        "required": false,
+        "sessionKey": null
+      }
+    },
+    {
+      "id": "libvio-movie-tv",
+      "label": "LIBVIO",
+      "enabled": true,
+      "priority": 25,
+      "capabilityPriorities": {
+        "stream": 25,
+        "pan": 10
+      },
+      "tier": 1,
+      "mode": "public",
+      "capabilities": [
+        "stream",
+        "pan"
+      ],
+      "supportedCategories": [
+        "movie_tv",
+        "anime"
+      ],
+      "adapter": {
+        "id": "libvio-playwright",
+        "kind": "fixed-source"
+      },
+      "retrieval": {
+        "preferredTool": "playwright",
+        "searchUrlTemplate": "https://www.libvio.run/search/-------------.html?wd={query}&submit="
+      },
+      "health": {
+        "checkType": "playwright",
+        "checkUrl": "https://www.libvio.run/",
+        "maxRetries": 3,
+        "degradeThreshold": 2,
+        "disableThreshold": 3
+      },
+      "auth": {
+        "required": false,
+        "sessionKey": null
+      }
+    },
+    {
+      "id": "555dy-movie-tv",
+      "label": "555\u7535\u5f71",
+      "enabled": true,
+      "priority": 10,
+      "tier": 1,
+      "mode": "public",
+      "capabilities": [
+        "stream"
+      ],
+      "supportedCategories": [
+        "movie_tv",
+        "anime"
+      ],
+      "adapter": {
+        "id": "555dy-playwright",
+        "kind": "fixed-source"
+      },
+      "retrieval": {
+        "preferredTool": "playwright",
+        "searchUrlTemplate": "https://www.555dy1.com/vodsearch/{query}----------1---.html"
+      },
+      "health": {
+        "checkType": "playwright",
+        "checkUrl": "https://www.555dy1.com/",
+        "maxRetries": 3,
+        "degradeThreshold": 2,
+        "disableThreshold": 3
+      },
+      "auth": {
+        "required": false,
+        "sessionKey": null
+      }
+    },
+    {
+      "id": "seedhub-movie-tv",
+      "label": "SeedHub",
+      "enabled": true,
+      "priority": 15,
+      "tier": 1,
+      "mode": "public",
+      "capabilities": [
+        "pan"
+      ],
+      "supportedCategories": [
+        "movie_tv",
+        "anime"
+      ],
+      "adapter": {
+        "id": "seedhub-playwright",
+        "kind": "fixed-source"
+      },
+      "retrieval": {
+        "preferredTool": "playwright",
+        "searchUrlTemplate": "https://www.seedhub.pro/s/{query}"
+      },
+      "health": {
+        "checkType": "playwright",
+        "checkUrl": "https://www.seedhub.pro/",
+        "maxRetries": 3,
+        "degradeThreshold": 2,
+        "disableThreshold": 3
+      },
+      "auth": {
+        "required": false,
+        "sessionKey": null
+      }
+    },
+    {
+      "id": "btbird-adult",
+      "label": "BTbird\u6210\u4eba",
+      "enabled": true,
+      "priority": 15,
+      "tier": 1,
+      "mode": "public",
+      "capabilities": [
+        "download"
+      ],
+      "supportedCategories": [
+        "adult",
+        "movie_tv"
+      ],
+      "adapter": {
+        "id": "btbird-adult-playwright",
+        "kind": "fixed-source"
+      },
+      "retrieval": {
+        "preferredTool": "playwright",
+        "searchUrlTemplate": "https://btbird221101.link/search?words={query}",
+        "noProxy": true
+      },
+      "health": {
+        "checkType": "playwright",
+        "checkUrl": "https://btbird221101.link/",
+        "maxRetries": 3,
+        "degradeThreshold": 2,
+        "disableThreshold": 3
+      },
+      "auth": {
+        "required": false,
+        "sessionKey": null
+      }
+    },
+    {
+      "id": "missav-adult",
+      "label": "MissAV",
+      "enabled": true,
+      "priority": 12,
+      "tier": 1,
+      "mode": "public",
+      "capabilities": [
+        "stream"
+      ],
+      "supportedCategories": [
+        "adult"
+      ],
+      "adapter": {
+        "id": "missav-adult-playwright",
+        "kind": "fixed-source"
+      },
+      "retrieval": {
+        "preferredTool": "playwright",
+        "searchUrlTemplate": "https://missav.com/ja/search?q={query}",
+        "noProxy": false
+      },
+      "health": {
+        "checkType": "playwright",
+        "checkUrl": "https://missav.com/ja",
+        "maxRetries": 3,
+        "degradeThreshold": 2,
+        "disableThreshold": 3
+      },
+      "auth": {
+        "required": false,
+        "sessionKey": null
+      }
+    }
+  ]
+}
