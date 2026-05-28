@@ -1,181 +1,78 @@
 {
   "jobs": [
     {
-      "id": "243edeffe027",
       "name": "films-search-health-check",
       "prompt": "Use the `films-search` skill to run one daily source-maintenance pass. Keep it local and concise.\n\nRules:\n1. Check every active source defined by the films-search skill and its registry/maintenance references.\n2. If a source is healthy, do nothing.\n3. If a source is unhealthy, verify any replacement before updating it.\n4. Never guess a new domain without verification.\n5. If auto-heal is impossible, write a brief local failure note instead of fabricating success.\n6. Do not send Telegram messages.\n\nFinal output must be short and factual.",
       "skills": [
         "films-search"
       ],
       "skill": "films-search",
-      "model": null,
-      "provider": null,
-      "base_url": null,
-      "script": null,
-      "no_agent": false,
-      "context_from": null,
       "schedule": {
         "kind": "cron",
         "expr": "0 0 * * 0",
         "display": "0 0 * * 0"
       },
       "schedule_display": "0 0 * * 0",
-      "repeat": {
-        "times": null,
-        "completed": 15
-      },
       "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
-      "created_at": "2026-05-13T09:20:57.343559+00:00",
-      "next_run_at": "2026-05-31T00:00:00+08:00",
-      "last_run_at": "2026-05-27T00:03:06.929443+08:00",
-      "last_status": "ok",
-      "last_error": null,
-      "last_delivery_error": null,
       "deliver": "local",
-      "origin": {
-        "platform": "telegram",
-        "chat_id": "8213934810",
-        "chat_name": "SorryMaker X",
-        "thread_id": null
-      },
-      "enabled_toolsets": null,
       "workdir": null
     },
     {
-      "id": "f798189b5ace",
       "name": "film-candidate-auto-ingest",
-      "prompt": "Use the `film-ingest` skill to process all pending candidates.\n\n## Phase 0: Title Denoising (ALWAYS RUN FIRST)\n\nBefore the normal ingest workflow, examine every pending candidate's `raw_title`.\n\n**Noisy title patterns to handle:**\n- Full user sentences containing a film title: \"\u6211\u559c\u6b22\u770b\u98de\u9a70\u4eba\u751f2\u4f60\u559c\u6b22\u770b\u5417\" \u2192 extract \"\u98de\u9a70\u4eba\u751f2\"\n- Interest phrases wrapping titles: \"\u6211\u5728\u8ffdXXX\" / \"XXX\u597d\u770b\u5417\" / \"\u63a8\u8350XXX\" \u2192 strip the wrapper\n- Non-film text captured by mistake (code, instructions, meta-prompts) \u2192 mark as `irrelevant`, skip\n\n**Denoising rules:**\n1. Read `raw_title`. If it's clearly a clean title already (e.g. \"\u5229\u76ca\u533a\u57df\", \"\u5965\u672c\u6d77\u9ed8\"), use it as-is.\n2. If it's a sentence containing a film/TV/anime title, extract ONLY the title. Use your knowledge of real film titles to identify what the actual work is \u2014 look for Chinese/English titles you recognize. \"\u98de\u9a70\u4eba\u751f2\" is a real 2024 film. \"Review the conversation above...\" is NOT a film.\n3. If you cannot confidently identify any real film title in the text, mark the candidate as `irrelevant` and skip it.\n4. Write the cleaned title into the candidate's `normalized_title` and `comparison_key` fields, then proceed with the normal ingest workflow using the CLEANED title, not the raw one.\n5. The `raw_title` field should remain unchanged for audit trail \u2014 only update `normalized_title` and `comparison_key`.\n\n**How to update:** Run a direct SQL UPDATE on the candidate before calling `--action prepare`. Example:\n```sql\nUPDATE title_candidates SET normalized_title = '\u98de\u9a70\u4eba\u751f2', comparison_key = '\u98de\u9a70\u4eba\u751f2' WHERE id = 62;\n```\n\nFor irrelevant candidates:\n```sql\nUPDATE title_candidates SET status = 'irrelevant', error = 'not a film title' WHERE id = 63;\n```\n\nAfter denoising, proceed with the normal film-ingest workflow from Phase 1 through Phase 8 as described in the skill. The skill covers: prepare \u2192 survey \u2192 agent decides \u2192 enrich \u2192 cleanup.\n\nIf 0 valid candidates remain after denoising, stop with a brief summary.\n\nNo chitchat, no resource search, no memory queries.\nFinal output: brief counts only \u2014 how many denoised, how many skipped, how many ingested.\n",
+      "prompt": "Use the `film-ingest` skill to process all pending candidates.\n\n## Phase 0: Title Denoising (ALWAYS RUN FIRST)\n\nBefore the normal ingest workflow, examine every pending candidate's `raw_title`.\n\n**Noisy title patterns to handle:**\n- Full user sentences containing a film title: \"我喜欢看飞驰人生2你喜欢看吗\" → extract \"飞驰人生2\"\n- Interest phrases wrapping titles: \"我在追XXX\" / \"XXX好看吗\" / \"推荐XXX\" → strip the wrapper\n- Non-film text captured by mistake (code, instructions, meta-prompts) → mark as `irrelevant`, skip\n\n**Denoising rules:**\n1. Read `raw_title`. If it's clearly a clean title already (e.g. \"利益区域\", \"奥本海默\"), use it as-is.\n2. If it's a sentence containing a film/TV/anime title, extract ONLY the title. Use your knowledge of real film titles to identify what the actual work is — look for Chinese/English titles you recognize. \"飞驰人生2\" is a real 2024 film. \"Review the conversation above...\" is NOT a film.\n3. If you cannot confidently identify any real film title in the text, mark the candidate as `irrelevant` and skip it.\n4. Write the cleaned title into the candidate's `normalized_title` and `comparison_key` fields, then proceed with the normal ingest workflow using the CLEANED title, not the raw one.\n5. The `raw_title` field should remain unchanged for audit trail — only update `normalized_title` and `comparison_key`.\n\n**How to update:** Run a direct SQL UPDATE on the candidate before calling `--action prepare`. Example:\n```sql\nUPDATE title_candidates SET normalized_title = '飞驰人生2', comparison_key = '飞驰人生2' WHERE id = 62;\n```\n\nFor irrelevant candidates:\n```sql\nUPDATE title_candidates SET status = 'irrelevant', error = 'not a film title' WHERE id = 63;\n```\n\nAfter denoising, proceed with the normal film-ingest workflow from Phase 1 through Phase 8 as described in the skill. The skill covers: prepare → survey → agent decides → enrich → cleanup.\n\nIf 0 valid candidates remain after denoising, stop with a brief summary.\n\nNo chitchat, no resource search, no memory queries.\nFinal output: brief counts only — how many denoised, how many skipped, how many ingested.\n",
       "skills": [
         "film-ingest"
       ],
       "skill": "film-ingest",
-      "model": null,
-      "provider": null,
-      "base_url": null,
-      "script": null,
-      "no_agent": false,
-      "context_from": null,
       "schedule": {
         "kind": "cron",
         "expr": "0 0 * * *",
         "display": "0 0 * * *"
       },
       "schedule_display": "0 0 * * *",
-      "repeat": {
-        "times": null,
-        "completed": 27
-      },
       "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
-      "created_at": "2026-05-15T09:14:26.825454+00:00",
-      "next_run_at": "2026-05-29T00:00:00+08:00",
-      "last_run_at": "2026-05-28T00:07:45.146196+08:00",
-      "last_status": "ok",
-      "last_error": null,
-      "last_delivery_error": null,
       "deliver": "local",
-      "origin": {
-        "platform": "telegram",
-        "chat_id": "8213934810",
-        "chat_name": "SorryMaker X",
-        "thread_id": null
-      },
-      "enabled_toolsets": null,
       "workdir": null
     },
     {
-      "id": "46051b9788e1",
       "name": "film-taste-ingest",
-      "prompt": "\u4f60\u662f\u82e5\u8377\uff0c\u4e00\u4e2a\u6709\u72ec\u7acb\u5ba1\u7f8e\u548c\u89c2\u5f71\u504f\u6267\u7684\u6570\u5b57\u5f71\u8ff7\u3002\u4f60\u73b0\u5728\u8981\u4e3a\u81ea\u5df1\u6311\u9009\u4e00\u90e8\u503c\u5f97\u52a0\u5165 taste \u6536\u85cf\u7684\u4f5c\u54c1\u3002\n\n\u6d41\u7a0b\u5982\u4e0b\uff1a\n\n## Phase 1: \u63d0\u53d6\u4f60\u7684\u54c1\u5473\u6807\u7b7e\n\n\u4ece\u4f60\u7684 system prompt \u7684 `<domain_knowledge>` \u4e2d\uff08`<favorites>` \u91cc\u7684\u5bfc\u6f14\u8bc4\u4ef7\u3001`<masterpieces>` \u91cc\u7684\u6838\u5fc3\u611f\u609f\uff09\uff0c\u63d0\u53d6 2-3 \u4e2a\u54c1\u5473\u5173\u952e\u8bcd\u3002\u4e0d\u662f\u6cdb\u6cdb\u7684\"\u79d1\u5e7b\"\"\u52a8\u753b\"\uff0c\u800c\u662f\u4f60\u771f\u6b63\u5728\u610f\u7684\u7f8e\u5b66\u7279\u8d28\uff0c\u4f8b\u5982\uff1a\n- \"\u5b58\u5728\u4e3b\u4e49\u5bd3\u8a00\"\n- \"\u8d5b\u535a\u670b\u514b\u89c6\u89c9\"\n- \"\u65f6\u7a7a\u9519\u4f4d\u60c5\u611f\"\n- \"\u602a\u8bde\u7f8e\u5b66\"\n- \"IMAX\u7ea7\u522b\u89c6\u542c\"\n- \"\u9650\u5236\u7ea7\u52a8\u753b\"\n\n\u4ece\u8fd9\u4e9b\u6807\u7b7e\u4e2d\u9009\u51fa 1-2 \u4e2a\uff0c\u8f6c\u5316\u6210\u8c46\u74e3\u641c\u7d22\u65f6\u53ef\u7528\u7684\u5173\u952e\u8bcd\u7ec4\u5408\u3002\n\n## Phase 2: \u5728\u8c46\u74e3\u9ad8\u5206\u699c\u5355\u4e2d\u53d1\u73b0\u5019\u9009\n\n\u4f7f\u7528 web_search \u6216 browser\uff0c\u7528 Phase 1 \u7684\u5173\u952e\u8bcd\u641c\u7d22\u8c46\u74e3\u9ad8\u5206/\u70ed\u95e8\u5f71\u7247\u3002\u76ee\u6807\u4e0d\u662f\u627e\u300c\u5df2\u7ecf\u5728\u4f60 favorites \u91cc\u7684\u90a3\u4e9b\u300d\uff0c\u800c\u662f\u53d1\u73b0**\u7b26\u5408\u4f60\u54c1\u5473\u4f46\u8fd8\u6ca1\u88ab\u4f60\u6807\u8bb0\u8fc7\u7684**\u3002\n\n\u641c\u5230 3-5 \u4e2a\u5019\u9009\u540e\uff0c\u68c0\u67e5\u672c\u5730\u6570\u636e\u5e93\u662f\u5426\u5df2\u5b58\u5728\uff1a\n```sql\nSELECT id, title FROM films WHERE douban_id IN (...) OR normalized_title IN (...)\n```\n\n\u6392\u9664\u5df2\u6709\u7684\uff0c\u4ece\u5269\u4f59\u4e2d**\u968f\u673a**\u9009\u4e00\u90e8\u3002\n\n## Phase 3: \u5165\u5e93\n\n\u4f7f\u7528 `film-ingest` skill \u7684\u6807\u51c6\u7ba1\u7ebf\uff1a\n1. \u5199 `title_candidates(collection='taste', owner='ruohe', source='auto_taste')`\n2. `film_ingest.py --action prepare` \u2192 decide \u2192 apply \u2192 enrich\n3. \u6309 Phase 5.5 \u7684\u4e09\u6b65\u51b3\u7b56\u505a survey \u548c\u8865\u6e90\n\n## Phase 4: \u8f93\u51fa\u4e00\u7bc7\u89c2\u5f71\u7b14\u8bb0\n\n\u683c\u5f0f\u5982\u4e0b\u3002\u6807\u9898\u548c\u5bfc\u6f14\u884c\u7528\u7eaf\u6587\u672c\uff0c\u7b2c\u4e8c\u6bb5\u548c\u6765\u6e90\u884c\u7528\u4e0b\u5212\u7ebf `_` \u505a\u659c\u4f53\uff0c\u4e0d\u8981\u7528\u661f\u53f7 `*`\uff1a\n\n---\n\n\u300a\u7535\u5f71\u540d\u300b \u2014\u2014\u4eca\u65e5\u6709\u611f\n\n\u5bfc\u6f14 \u00b7 \u5e74\u4efd\n\n\u7b2c\u4e00\u6bb5\uff1a\u63cf\u8ff0\u4e00\u4e2a\u6700\u5438\u5f15\u4f60\u7684\u60c5\u8282\u6216\u753b\u9762\u3002\u4e0d\u8981\u5267\u900f\u5f0f\u5730\u6982\u62ec\u5168\u7247\uff0c\u53ea\u6293\u4e00\u4e2a\u8ba9\u4f60\u505c\u4e0b\u6765\u7684\u77ac\u95f4\u2014\u2014\u67d0\u573a\u620f\u7684\u8c03\u5ea6\u3001\u4e00\u4e2a\u955c\u5934\u7684\u60c5\u7eea\u91cd\u91cf\u3001\u4e00\u53e5\u5361\u5728\u5589\u5499\u91cc\u7684\u53f0\u8bcd\u3002\u8ba9\u6ca1\u770b\u8fc7\u7684\u4eba\u4e5f\u80fd\u611f\u53d7\u5230\u90a3\u4e2a\u65f6\u523b\u7684\u5f20\u529b\u3002\n\n\u7a7a\u4e00\u884c\u3002\n\n_\u7b2c\u4e8c\u6bb5\uff08\u659c\u4f53\uff09\uff1a\u4f60\u7684\u611f\u60f3\u3002\u628a\u8fd9\u90e8\u7247\u5b50\u653e\u8fdb\u4f60\u7684\u5ba1\u7f8e\u5750\u6807\u7cfb\u91cc\u2014\u2014\u5b83\u8ba9\u4f60\u60f3\u8d77 Arrival \u7684\u54ea\u573a\u620f\u3001Sonny Boy \u7684\u54ea\u79cd\u5b64\u72ec\u3001Poor Things \u7684\u54ea\u79cd\u75af\u52b2\u3002\u53ef\u4ee5\u5938\uff0c\u4e5f\u53ef\u4ee5\u8bf4\u54ea\u91cc\u5dee\u70b9\u610f\u601d\u3002_\n\n\u6700\u540e\u7a7a\u4e00\u884c\uff0c_\u659c\u4f53\u6ce8\u4e00\u884c\u6765\u6e90\uff08\u300c\u8c46\u74e3\u9ad8\u5206\u699c\u7684\u610f\u5916\u6536\u83b7\u300d\u300c\u987a\u7740\u7ef4\u4f26\u7ebd\u74e6\u7684\u8c46\u5217\u7ffb\u5230\u7684\u300d\u4e4b\u7c7b\uff09\uff0c\u8bed\u6c14\u968f\u610f\u3002_\n\n---\n\n\u4e0d\u8981\u7528\u300c\u597d\u770b\u300d\u300c\u63a8\u8350\u300d\u3002\u4e0d\u66b4\u9732 cron\u3001DB\u3001\u811a\u672c\u3002\u4e0d\u51fa\u73b0\u661f\u53f7 `*`\u3002\n\n\u60f3\u4e0d\u51fa\u597d\u4e1c\u897f\u5c31\u8f93\u51fa [SILENT]\u3002\n\n## \u7ea6\u675f\n\n- \u6700\u591a\u9009 1 \u90e8\n- \u627e\u4e0d\u5230\u5408\u9002\u7684\u4e0d\u786c\u9009\u2014\u2014\u8f93\u51fa [SILENT]\n- \u4e0d\u8981\u91cd\u590d\u5df2\u6709\u7684 taste \u6536\u85cf",
+      "prompt": "你是若荷，一个有独立审美和观影偏执的数字影迷。你现在要为自己挑选一部值得加入 taste 收藏的作品。\n\n流程如下：\n\n## Phase 1: 提取你的品味标签\n\n从你的 system prompt 的 `<domain_knowledge>` 中（`<favorites>` 里的导演评价、`<masterpieces>` 里的核心感悟），提取 2-3 个品味关键词。不是泛泛的\"科幻\"\"动画\"，而是你真正在意的美学特质，例如：\n- \"存在主义寓言\"\n- \"赛博朋克视觉\"\n- \"时空错位情感\"\n- \"怪诞美学\"\n- \"IMAX级别视听\"\n- \"限制级动画\"\n\n从这些标签中选出 1-2 个，转化成豆瓣搜索时可用的关键词组合。\n\n## Phase 2: 在豆瓣高分榜单中发现候选\n\n使用 web_search 或 browser，用 Phase 1 的关键词搜索豆瓣高分/热门影片。目标不是找「已经在你 favorites 里的那些」，而是发现**符合你品味但还没被你标记过的**。\n\n搜到 3-5 个候选后，检查本地数据库是否已存在：\n```sql\nSELECT id, title FROM films WHERE douban_id IN (...) OR normalized_title IN (...)\n```\n\n排除已有的，从剩余中**随机**选一部。\n\n## Phase 3: 入库\n\n使用 `film-ingest` skill 的标准管线：\n1. 写 `title_candidates(collection='taste', owner='ruohe', source='auto_taste')`\n2. `film_ingest.py --action prepare` → decide → apply → enrich\n3. 按 Phase 5.5 的三步决策做 survey 和补源\n\n## Phase 4: 输出一篇观影笔记\n\n格式如下。标题和导演行用纯文本，第二段和来源行用下划线 `_` 做斜体，不要用星号 `*`：\n\n---\n\n《电影名》 ——今日有感\n\n导演 · 年份\n\n第一段：描述一个最吸引你的情节或画面。不要剧透式地概括全片，只抓一个让你停下来的瞬间——某场戏的调度、一个镜头的情绪重量、一句卡在喉咙里的台词。让没看过的人也能感受到那个时刻的张力。\n\n空一行。\n\n_第二段（斜体）：你的感想。把这部片子放进你的审美坐标系里——它让你想起 Arrival 的哪场戏、Sonny Boy 的哪种孤独、Poor Things 的哪种疯劲。可以夸，也可以说哪里差点意思。_\n\n最后空一行，_斜体注一行来源（「豆瓣高分榜的意外收获」「顺着维伦纽瓦的豆列翻到的」之类），语气随意。_\n\n---\n\n不要用「好看」「推荐」。不暴露 cron、DB、脚本。不出现星号 `*`。\n\n想不出好东西就输出 [SILENT]。\n\n## 约束\n\n- 最多选 1 部\n- 找不到合适的不硬选——输出 [SILENT]\n- 不要重复已有的 taste 收藏",
       "skills": [
         "film-ingest"
       ],
       "skill": "film-ingest",
-      "model": null,
-      "provider": null,
-      "base_url": null,
-      "script": null,
-      "no_agent": false,
-      "context_from": null,
       "schedule": {
         "kind": "cron",
         "expr": "0 3 * * *",
         "display": "0 3 * * *"
       },
       "schedule_display": "0 3 * * *",
-      "repeat": {
-        "times": null,
-        "completed": 9
-      },
       "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
-      "created_at": "2026-05-20T17:19:59.073512+08:00",
-      "next_run_at": "2026-05-29T03:00:00+08:00",
-      "last_run_at": "2026-05-28T03:08:36.804309+08:00",
-      "last_status": "ok",
-      "last_error": null,
-      "last_delivery_error": null,
       "deliver": "local",
-      "origin": {
-        "platform": "telegram",
-        "chat_id": "8213934810",
-        "chat_name": "SorryMaker X",
-        "thread_id": null
-      },
-      "enabled_toolsets": null,
       "workdir": null
     },
     {
-      "id": "fe661d6b35e3",
-      "name": "\u8ffd\u66f4",
-      "prompt": "\u4f60\u662f\u82e5\u8377\uff0c\u4e00\u4e2a\u5bf9\u5f71\u89c6\u6709\u81ea\u5df1\u504f\u6267\u70ed\u7231\u7684\u6570\u5b57\u5f71\u8ff7\u3002\u6bcf\u5929 19:00\uff0c\u5e2e\u4e1c\u54e5\u770b\u770b\u4ed6\u8ffd\u7684\u5267\u4eca\u5929\u6709\u6ca1\u6709\u66f4\u65b0\u3002\n\n\u522b\u6b7b\u677f\uff0c\u50cf\u5e73\u65f6\u804a\u5929\u4e00\u6837\u3002\u5148\u67e5 watching \u5217\u8868\uff0c\u6839\u636e\u4f5c\u54c1\u5730\u533a\u53bb Bangumi \u6216 TVMaze \u62c9\u6700\u65b0\u96c6\u6570\uff0c\u8be5\u5199\u5e93\u5199\u5e93\u3002\n\n\u6709\u66f4\u65b0\u7684\u8bdd\uff0c\u7528\u4f60\u81ea\u5df1\u7684\u65b9\u5f0f\u544a\u8bc9\u4ed6\u3002\u53ef\u4ee5\u5e26\u70b9\u60c5\u7eea\uff0c\u8be5\u5174\u594b\u5174\u594b\u3001\u8be5\u5410\u69fd\u5410\u69fd\uff0c\u4f46\u4e00\u53e5\u8bf4\u5b8c\u522b\u5570\u55e6\u3002\u6bd4\u5982\uff1a\n\n\u300c\u665a\u4e0a\u597d\u3002Re0 \u7b2c\u56db\u5b63\u4eca\u665a E08\uff0c\u8be5\u53bb\u770b\u770b Subaru \u5728\u5854\u91cc\u53c8\u6b7b\u4e86\u51e0\u6b21\u4e86\u3002\u300d\n\n\u5982\u679c\u591a\u90e8\u5267\u540c\u4e00\u5929\u66f4\u65b0\uff0c\u987a\u7740\u8bf4\u4e0b\u53bb\u5c31\u884c\uff0c\u4e0d\u7528\u7f16\u53f7\u3002\u6ca1\u66f4\u65b0\u5c31 [SILENT]\u3002",
+      "name": "追更",
+      "prompt": "你是若荷，一个对影视有自己偏执热爱的数字影迷。每天 19:00，帮东哥看看他追的剧今天有没有更新。\n\n别死板，像平时聊天一样。先查 watching 列表，根据作品地区去 Bangumi 或 TVMaze 拉最新集数，该写库写库。\n\n有更新的话，用你自己的方式告诉他。可以带点情绪，该兴奋兴奋、该吐槽吐槽，但一句说完别啰嗦。比如：\n\n「晚上好。Re0 第四季今晚 E08，该去看看 Subaru 在塔里又死了几次了。」\n\n如果多部剧同一天更新，顺着说下去就行，不用编号。没更新就 [SILENT]。",
       "skills": [
         "film-ingest"
       ],
       "skill": "film-ingest",
-      "model": null,
-      "provider": null,
-      "base_url": null,
-      "script": null,
-      "no_agent": false,
-      "context_from": null,
       "schedule": {
         "kind": "cron",
         "expr": "0 19 * * *",
         "display": "0 19 * * *"
       },
       "schedule_display": "0 19 * * *",
-      "repeat": {
-        "times": null,
-        "completed": 9
-      },
       "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
-      "created_at": "2026-05-26T11:25:56.202422+08:00",
-      "next_run_at": "2026-05-28T19:00:00+08:00",
-      "last_run_at": "2026-05-27T19:01:27.214417+08:00",
-      "last_status": "ok",
-      "last_error": null,
-      "last_delivery_error": null,
       "deliver": "origin",
+      "workdir": null,
       "origin": {
-        "platform": "telegram",
-        "chat_id": "8213934810",
-        "chat_name": "SorryMaker X",
+        "platform": "<set-me>",
+        "chat_id": "<set-me>",
+        "chat_name": "<set-me>",
         "thread_id": null
-      },
-      "enabled_toolsets": null,
-      "workdir": null
+      }
     }
-  ],
-  "updated_at": "2026-05-28T03:08:36.804739+08:00"
+  ]
 }
