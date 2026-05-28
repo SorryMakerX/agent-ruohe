@@ -1,0 +1,8 @@
+manifest_version: 1
+name: film-ruohe
+kind: standalone
+version: 0.3.0
+description: "Prompt-only film routing plugin that injects unified guidance on user turns and skips system noise."
+author: NewBase
+provides_hooks:
+  - pre_llm_call
