@@ -140,7 +140,7 @@ terminal background=true notify_on_complete=true pty=true --timeout 300 \
 stat -c '%Y' ~/.hermes/pan-cli/quark-config/qrcode.png
 
 # 3. 文件已更新 → 立刻发码（只说"扫"或不说话，不发大段文字）
-MEDIA:/home/nb_don/.hermes/pan-cli/quark-config/qrcode.png
+MEDIA:${HERMES_HOME:-$HOME/.hermes}/pan-cli/quark-config/qrcode.png
 
 # 4. notify_on_complete 触发 → 检查输出 / .env → 主动反馈"登录成功:xxx"或"超时"
 # 5. 验证：kuake user
@@ -184,7 +184,7 @@ terminal background=true notify_on_complete=true pty=true --timeout 300 \
 stat -c '%Y' ~/.hermes/pan-cli/baidu-config/qrcode.png
 
 # 3. 文件已更新 → 立刻发码
-MEDIA:/home/nb_don/.hermes/pan-cli/baidu-config/qrcode.png
+MEDIA:${HERMES_HOME:-$HOME/.hermes}/pan-cli/baidu-config/qrcode.png
 
 # 4. 脚本自动退出 → 检查输出
 #    LOGIN_OK → 验证：BaiduPCS-Go who

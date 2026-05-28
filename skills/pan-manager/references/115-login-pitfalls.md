@@ -76,12 +76,12 @@ cookie 获取方式：
 
 **症状**：
 ```
-BrowserType.launch: Executable doesn't exist at /home/nb_don/.cache/ms-playwright/chromium_headless_shell-1217/...
+BrowserType.launch: Executable doesn't exist at ${HOME}/.cache/ms-playwright/chromium_headless_shell-1217/...
 ```
 
 **解决**：运行脚本前手动 export 环境变量：
 ```bash
-PLAYWRIGHT_BROWSERS_PATH=/home/nb_don/.hermes/pan-cli/playwright-browsers \
+PLAYWRIGHT_BROWSERS_PATH=${HERMES_HOME:-$HOME/.hermes}/pan-cli/playwright-browsers \
   /usr/bin/python3 ~/.hermes/skills/pan-manager/scripts/login_115_qr.py login
 ```
 

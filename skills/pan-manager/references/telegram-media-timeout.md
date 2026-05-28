@@ -35,7 +35,7 @@ file ~/.hermes/pan-cli/quark-config/qrcode.png
 如果当前会话本身来自 Telegram，最终回复可以直接包含：
 
 ```text
-MEDIA:/home/nb_don/.hermes/pan-cli/quark-config/qrcode.png
+MEDIA:${HERMES_HOME:-$HOME/.hermes}/pan-cli/quark-config/qrcode.png
 ```
 
 前提：这必须是 gateway 准备发回 Telegram 的最终回复。CLI/API/OpenCode 会话里输出 `MEDIA:` 只会显示成普通文本。
@@ -51,7 +51,7 @@ curl -sS --proxy http://127.0.0.1:7890 \
   --connect-timeout 10 --max-time 60 \
   -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
   -F "chat_id=${TELEGRAM_HOME_CHANNEL}" \
-  -F "document=@/home/nb_don/.hermes/pan-cli/quark-config/qrcode.png"
+  -F "document=@${HERMES_HOME:-$HOME/.hermes}/pan-cli/quark-config/qrcode.png"
 ```
 
 响应包含 `"ok":true` 即成功。
@@ -59,6 +59,6 @@ curl -sS --proxy http://127.0.0.1:7890 \
 ## 失败处理
 
 1. 不要循环重试 Telegram 图片上传。
-2. 立即给用户绝对路径：`/home/nb_don/.hermes/pan-cli/quark-config/qrcode.png`。
+2. 立即给用户绝对路径：`${HERMES_HOME:-$HOME/.hermes}/pan-cli/quark-config/qrcode.png`。
 3. 提醒二维码有效期很短，让用户马上打开扫码。
 4. Telegram 连接问题另行排查，不阻塞登录流程。

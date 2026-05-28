@@ -9,6 +9,25 @@ It is intentionally scoped to layers 2 and 3 only:
 
 It does not ship the Hermes base image or container runtime.
 
+## Install
+
+Clone the repository into the Hermes home root:
+
+```bash
+git clone https://github.com/SorryMakerX/agent-ruohe.git "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe"
+```
+
+Then sync distributed runtime files into the active Hermes layout:
+
+```bash
+rsync -a "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe/plugins/" "${HERMES_HOME:-$HOME/.hermes}/plugins/"
+rsync -a "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe/skills/" "${HERMES_HOME:-$HOME/.hermes}/skills/"
+cp "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe/cron/jobs.json" "${HERMES_HOME:-$HOME/.hermes}/cron/jobs.json"
+hermes gateway restart
+```
+
+If you already have custom cron jobs, back up `cron/jobs.json` before replacing it.
+
 ## Repository Layout
 
 ```text
@@ -53,7 +72,7 @@ Recommended update flow:
 
 1. Compare current local runtime version with `manifests/release.json`
 2. Pull the latest repository state
-3. Sync runtime files into the active Hermes home layout
+3. Sync `plugins/`, `skills/`, and `cron/jobs.json` into the active Hermes home layout
 4. Restart or reload runtime surfaces that need the new files
 5. Report update summary from `CHANGELOG.md` or `manifests/release.json`
 
@@ -64,12 +83,12 @@ Recommended update flow:
 
 ## Verification
 
-This scaffold is a repository draft. Individual plugin-level verification still happens inside each component, especially `plugins/film-ruohe`.
+Individual plugin-level verification still happens inside each component, especially `plugins/film-ruohe`.
 
 For the current film-ruohe runtime plugin, focused verification is:
 
 ```bash
-cd /home/nb_don/.hermes/hermes-agent
+cd ${HERMES_HOME:-$HOME/.hermes}/hermes-agent
 scripts/run_tests.sh tests/plugins/test_film_ruohe_plugin.py tests/plugins/test_film_ruohe_detector_gate.py
-python3 -m py_compile /home/nb_don/.hermes/plugins/film-ruohe/*.py
+python3 -m py_compile ${HERMES_HOME:-$HOME/.hermes}/plugins/film-ruohe/*.py
 ```

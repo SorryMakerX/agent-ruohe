@@ -8,7 +8,7 @@
 
 | 问题 | 症状 | 处理 |
 |------|------|------|
-| kuake wrapper 指向 Docker | 查找 `/opt/data/pan-cli` | 改回 `~/.hermes/pan-cli` 或恢复宿主机 wrapper |
+| kuake wrapper 指向 Docker | 查找 `${HERMES_HOME:-$HOME/.hermes}/pan-cli` | 改回 `~/.hermes/pan-cli` 或恢复宿主机 wrapper |
 | 登录入口不在 PATH | `quark-login: command not found` | 确认宿主机入口存在，不默认 symlink Docker wrapper |
 | Chromium 缺失 | Playwright launch 失败 | 安装到 `~/.hermes/pan-cli/playwright-browsers` |
 | PTY 杀浏览器 | `QR_READY` 后页面关闭 | 后台启动，不加 `pty=true` |

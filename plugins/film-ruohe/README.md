@@ -78,9 +78,9 @@ The injected routing block tells the model:
 Focused local verification:
 
 ```bash
-cd /home/nb_don/.hermes/hermes-agent
+cd ${HERMES_HOME:-$HOME/.hermes}/hermes-agent
 scripts/run_tests.sh tests/plugins/test_film_ruohe_plugin.py tests/plugins/test_film_ruohe_detector_gate.py
-python3 -m py_compile /home/nb_don/.hermes/plugins/film-ruohe/*.py
+python3 -m py_compile ${HERMES_HOME:-$HOME/.hermes}/plugins/film-ruohe/*.py
 ```
 
 Expected behavior:

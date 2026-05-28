@@ -35,6 +35,9 @@ Use these commands exactly.
 | --- | --- |
 | Check local runtime git status | `git -C "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe" status --short` |
 | Pull latest runtime changes | `git -C "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe" pull --ff-only` |
+| Sync plugins into active Hermes path | `rsync -a "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe/plugins/" "${HERMES_HOME:-$HOME/.hermes}/plugins/"` |
+| Sync skills into active Hermes path | `rsync -a "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe/skills/" "${HERMES_HOME:-$HOME/.hermes}/skills/"` |
+| Replace distributed cron job set | `cp "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe/cron/jobs.json" "${HERMES_HOME:-$HOME/.hermes}/cron/jobs.json"` |
 | Read current release manifest | `python3 - <<'PY'
 import json, pathlib, os
 path = pathlib.Path(os.environ.get('HERMES_HOME', pathlib.Path.home() / '.hermes')) / 'agent-ruohe' / 'manifests' / 'release.json'
@@ -47,9 +50,10 @@ PY` |
 1. Confirm the local checkout exists at `${HERMES_HOME:-$HOME/.hermes}/agent-ruohe`.
 2. Read `manifests/release.json` and compare with the user's current runtime state if requested.
 3. Run `git -C "${HERMES_HOME:-$HOME/.hermes}/agent-ruohe" pull --ff-only`.
-4. If the pull reports changes, tell the user what changed using `CHANGELOG.md` or `release.json`.
-5. If runtime-facing files changed, run `hermes gateway restart`.
-6. If cron definitions changed, explicitly tell the user whether cron reload or review is needed.
+4. If the pull reports changes, sync `plugins/` and `skills/` into the active Hermes home layout.
+5. If cron definitions changed and the user accepts the distributed default set, replace `cron/jobs.json`.
+6. Tell the user what changed using `CHANGELOG.md` or `release.json`.
+7. If runtime-facing files changed, run `hermes gateway restart`.
 
 ## Pitfalls
 
@@ -57,6 +61,7 @@ PY` |
 - Do not use destructive git commands such as `reset --hard`.
 - Do not claim the runtime updated if `git pull --ff-only` failed.
 - Do not treat plugin-local admin skills as the source of truth; runtime management is centralized here.
+- Do not overwrite a user's custom cron jobs silently; tell them before replacing `cron/jobs.json`.
 
 ## Verification
 

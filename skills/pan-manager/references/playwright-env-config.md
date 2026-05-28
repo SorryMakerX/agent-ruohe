@@ -7,8 +7,8 @@
 **格式**：
 ```
 PLAYWRIGHT_PYTHON=/usr/bin/python3
-PLAYWRIGHT_SITE_PACKAGES=/home/nb_don/.local/lib/python3.12/site-packages
-PLAYWRIGHT_BROWSERS_PATH=/home/nb_don/.hermes/pan-cli/playwright-browsers
+PLAYWRIGHT_SITE_PACKAGES=${HOME}/.local/lib/python3.12/site-packages
+PLAYWRIGHT_BROWSERS_PATH=${HERMES_HOME:-$HOME/.hermes}/pan-cli/playwright-browsers
 ```
 
 **各变量含义**：

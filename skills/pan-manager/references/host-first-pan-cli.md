@@ -11,7 +11,7 @@
 Docker 镜像运行目录：
 
 ```text
-/opt/data/pan-cli/
+${HERMES_HOME:-$HOME/.hermes}/pan-cli/
 ```
 
 二者不要混用。Docker 文件可以作为打包来源或新机器验收材料，但不能反向污染宿主机主流程。
@@ -51,7 +51,7 @@ Docker 新机器打包材料在：
 ~/.hermes/hermes-agent/docker/pan-cli/
 ```
 
-这些文件可用于镜像构建或新机器迁移参考，但宿主机不应默认 symlink Docker wrapper。若临时借用，必须确认路径不会指向 `/opt/data`。
+这些文件可用于镜像构建或新机器迁移参考，但宿主机不应默认 symlink Docker wrapper。若临时借用，必须确认路径不会指向 `${HERMES_HOME:-$HOME/.hermes}`。
 
 ## 检查命令
 
@@ -67,7 +67,7 @@ ppcli account info -F json
 
 ## 禁止事项
 
-- 不要把 `/opt/data` 写进宿主机技能主流程。
+- 不要把 `${HERMES_HOME:-$HOME/.hermes}` 写进宿主机技能主流程。
 - 不要用 `kuake-real` 绕过 wrapper。
 - 不要默认创建 Docker symlink 到宿主机 `bin/`。
 - 不要把 Docker 登录入口改写回 `SKILL.md` 主流程。
