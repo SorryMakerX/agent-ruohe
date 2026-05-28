@@ -200,7 +200,7 @@ PanSou 不是浏览器抓站源，而是 direct API source。
 # 禁用故障源（示例：蜜柑计划）
 python3 -c "
 import json
-p='/home/nb_don/.hermes/skills/films-search/registry/sources.json'
+p='${HERMES_HOME:-$HOME/.hermes}/skills/films-search/registry/sources.json'
 d=json.load(open(p))
 for s in d['sources']:
     if 'mikanani' in s['id']: s['enabled'] = False
@@ -209,7 +209,7 @@ json.dump(d, open(p, 'w'), indent=2)
 # 跑完搜索后恢复
 python3 -c "
 import json
-p='/home/nb_don/.hermes/skills/films-search/registry/sources.json'
+p='${HERMES_HOME:-$HOME/.hermes}/skills/films-search/registry/sources.json'
 d=json.load(open(p))
 for s in d['sources']:
     if 'mikanani' in s['id']: s['enabled'] = True
@@ -219,7 +219,7 @@ json.dump(d, open(p, 'w'), indent=2)
 
 ```python
 # 禁用
-import json; p="/home/nb_don/.hermes/skills/films-search/registry/sources.json"
+import json; p="${HERMES_HOME:-$HOME/.hermes}/skills/films-search/registry/sources.json"
 d=json.load(open(p)); [s.update(enabled=False) for s in d['sources'] if 'mikanani' in s['id']]; json.dump(d,open(p,'w'),indent=2)
 # 跑 search.js
 # 恢复
@@ -227,7 +227,7 @@ d=json.load(open(p)); [s.update(enabled=True) for s in d['sources'] if 'mikanani
 ```
 
 7. **蜜柑计划 (mikanani.me) 从本机 DNS 解析正常但 Playwright 直连和代理均超时。** 不要反复重试期望恢复——直接禁用走 TPB。
-8. **search.js 的 Playwright 浏览器路径。** 本机 Playwright 浏览器安装在非默认路径 `~/.hermes/pan-cli/playwright-browsers/`，但 search.js 默认去 `~/.cache/ms-playwright/` 找。所有浏览器源（555电影、LIBVIO 等）会因 `Executable doesn't exist` 静默失败。调用 search.js 时必须设置环境变量：`PLAYWRIGHT_BROWSERS_PATH=/home/nb_don/.hermes/pan-cli/playwright-browsers node search.js ...`。没有这个变量 → 所有 stream 源全挂 → 静默 fall through 到 0 results。
+8. **search.js 的 Playwright 浏览器路径。** 本机 Playwright 浏览器安装在非默认路径 `~/.hermes/pan-cli/playwright-browsers/`，但 search.js 默认去 `~/.cache/ms-playwright/` 找。所有浏览器源（555电影、LIBVIO 等）会因 `Executable doesn't exist` 静默失败。调用 search.js 时必须设置环境变量：`PLAYWRIGHT_BROWSERS_PATH=${HERMES_HOME:-$HOME/.hermes}/pan-cli/playwright-browsers node search.js ...`。没有这个变量 → 所有 stream 源全挂 → 静默 fall through 到 0 results。
 
 ## Verification
 

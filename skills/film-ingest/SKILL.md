@@ -187,7 +187,7 @@ Candidate cleanup, retry scheduling, and batch housekeeping belong to cron or ma
 
 ### film_ingest.py lives at scripts/, not in the skill directory
 
-`film_ingest.py` is at `/home/nb_don/.hermes/scripts/film_ingest.py`. The skill's `scripts/` directory under `skills/film-ingest/scripts/` contains helper modules (`ingest_decisions.py`, `utils.py`, etc.), not the main CLI entry point. Always invoke as `python3 scripts/film_ingest.py --action ... --db ...` from the workspace root.
+`film_ingest.py` is at `${HERMES_HOME:-$HOME/.hermes}/scripts/film_ingest.py`. The skill's `scripts/` directory under `skills/film-ingest/scripts/` contains helper modules (`ingest_decisions.py`, `utils.py`, etc.), not the main CLI entry point. Always invoke as `python3 scripts/film_ingest.py --action ... --db ...` from the workspace root.
 
 ### survey --film-ids requires film IDs, not candidate IDs
 
